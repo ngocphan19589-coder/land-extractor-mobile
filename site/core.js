@@ -15,4 +15,24 @@ return {out,events};}
 function suggest(a,b,k){let aa=a.out[k],bb=b.out[k];if(k==='owners'&&[...aa,...bb].some(x=>x.source.includes('chuyển quyền'))){aa=aa.filter(x=>x.source.includes('chuyển quyền'));bb=bb.filter(x=>x.source.includes('chuyển quyền'));}const av=[...new Set(aa.map(x=>x.v))],bv=[...new Set(bb.map(x=>x.v))],all=[...new Set([...av,...bv])];return {value:all.length===1?all[0]:'',hint:all.length===0?'Chưa nhận diện; nhập từ hồ sơ gốc.':av.length===1&&bv.length===1&&av[0]===bv[0]?'Trùng hai lượt — vẫn cần xác nhận.':all.length===1?'Chỉ nhận diện một lượt — kiểm tra.':'Nhiều khả năng — không tự chọn.',details:[...aa.map(x=>`L1 ${x.source}: ${x.v}`),...bb.map(x=>`L2 ${x.source}: ${x.v}`)].join('\n')};}
 function validate(d){const e=[];for(const [k,l] of fields){if(!optional.has(k)&&!d[k]?.trim())e.push('Thiếu '+l);}for(const k of ['issued','changed'])if(d[k]&&!date(d[k]))e.push('Ngày không hợp lệ: '+k);const sortable=x=>date(x).split('/').reverse().join('');if(date(d.issued||'')&&date(d.changed||'')&&sortable(d.changed)<sortable(d.issued))e.push('Ngày biến động trước ngày cấp.');for(const k of ['parcel','map'])if(d[k]&&!/^\d+[a-z]?(?:[./-]\d+[a-z]?)*$/i.test(d[k]))e.push('Kiểm tra số thửa/tờ bản đồ.');if(d.title&&!fold(d.title).startsWith('giay chung nhan'))e.push('Kiểm tra tên GCN.');return e;}
 function compose(d){const e=validate(d);if(e.length)throw Error(e.join('\n'));return `Quyền sử dụng đất tại thửa đất số ${d.parcel}, tờ bản đồ số ${d.map}, tại ${d.address}${d.newAddress?' (Nay là '+d.newAddress+')':''} theo ${d.title} số ${d.serial}, số vào sổ cấp ${fold(d.title)===fold(titles[0])?'GCN QSDĐ':'GCN'} ${d.register} do ${d.authority} cấp ngày ${date(d.issued)}${d.changed?', cập nhật biến động ngày '+date(d.changed):''}.`;}
-if(typeof module!=='undefined')module.exports={fields,extract,suggest,validate,compose,date,titles};
+
+function quickSuggest(a,b,k){
+ const s=suggest(a,b,k);
+ let aa=a.out[k],bb=b.out[k];
+ if(k==='owners'&&[...aa,...bb].some(x=>x.source.includes('chuyển quyền'))){aa=aa.filter(x=>x.source.includes('chuyển quyền'));bb=bb.filter(x=>x.source.includes('chuyển quyền'));}
+ const vals=[...new Set([...aa,...bb].map(x=>x.v))];
+ // Only suggest a conflicting numeric value if it occurs in both passes
+ // and on at least two distinct source regions. Always expose the conflict.
+ if(!s.value&&['parcel','map','serial','register'].includes(k)){
+  const count=v=>new Set([...aa,...bb].filter(x=>x.v===v).map(x=>x.source)).size;
+  const ranked=vals.filter(v=>aa.some(x=>x.v===v)&&bb.some(x=>x.v===v)&&count(v)>=2);
+  if(ranked.length===1){s.value=ranked[0];s.hint='Gợi ý ưu tiên, có dữ liệu mâu thuẫn — phải kiểm tra.';}
+ }
+ return {...s,choices:vals,review:!s.value||vals.length!==1||!aa.some(x=>x.v===s.value)||!bb.some(x=>x.v===s.value)};
+}
+function draft(d){
+ const v=k=>d[k]?.trim()||'[CHƯA RÕ: '+fields.find(x=>x[0]===k)[1]+']';
+ const dt=k=>date(d[k]||'')||v(k);
+ return 'Quyền sử dụng đất tại thửa đất số '+v('parcel')+', tờ bản đồ số '+v('map')+', tại '+v('address')+(d.newAddress?' (Nay là '+d.newAddress+')':'')+' theo '+v('title')+' số '+v('serial')+', số vào sổ cấp '+(fold(d.title||'')===fold(titles[0])?'GCN QSDĐ':'GCN')+' '+v('register')+' do '+v('authority')+' cấp ngày '+dt('issued')+(d.changed?', cập nhật biến động ngày '+dt('changed'):'')+'.';
+}
+if(typeof module!=='undefined')module.exports={fields,extract,suggest,quickSuggest,draft,validate,compose,date,titles};
