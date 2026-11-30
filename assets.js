@@ -1,0 +1,1 @@
+const ASSETS=['./index.html','./style.css','./app.js','./core.js','./manifest.webmanifest','./icon.png','./icon512.png','./lang/vie.traineddata','./lang/eng.traineddata','./vendor/tesseract.min.js','./vendor/worker.min.js'];

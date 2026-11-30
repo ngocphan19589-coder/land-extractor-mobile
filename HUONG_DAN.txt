@@ -1,0 +1,13 @@
+LAND EXTRACTOR MOBILE V2.1 BETA — MÃ NGUỒN THỬ NGHIỆM
+Không phải ứng dụng chính thức của Vietcombank. Chưa kiểm thử trên iPhone; không sử dụng với hồ sơ thật nếu chưa được đơn vị cho phép và thẩm định an toàn.
+
+TRIỂN KHAI:
+1. Tạo repo GitHub mới, ví dụ land-extractor-mobile. Với GitHub Free, repo Pages phải public. Không đưa dữ liệu khách hàng lên GitHub.
+2. Giải nén và đưa toàn bộ nội dung thư mục gốc (bao gồm .github/workflows/deploy.yml) vào nhánh main. Không chỉ tải ZIP.
+3. Settings > Pages > Build and deployment > Source > GitHub Actions.
+4. Actions > Build and deploy offline PWA > Run workflow (main). Đọc log, chỉ sử dụng link Pages khi cả hai job xanh.
+5. iPhone (ưu tiên iOS 18+): mở link HTTPS bằng Safari > Chia sẻ > Thêm vào màn hình chính. Mở từ biểu tượng và chờ bộ tài nguyên được tải.
+6. Bật chế độ máy bay, tắt Wi-Fi, đóng rồi mở lại Tool. Kiểm thử ảnh JPG và PDF nhiều trang giả lập. Kiểm tra ảnh/trang đủ, OCR hai lượt, số hiệu, ngày, tên, sao chép, xóa. Nếu thất bại: chưa đạt yêu cầu offline, không dùng hồ sơ thật.
+
+Giới hạn bản beta: 20 ảnh/trang mỗi hồ sơ, PDF tối đa 40 MB/tệp, ảnh/PDF chất lượng kém có thể OCR sai. PDF có mật khẩu hoặc lỗi render không hỗ trợ. HEIC phụ thuộc iOS. Địa chỉ hiện nay xác minh thủ công; không tự đoán. Hai lượt OCR không đảm bảo tuyệt đối. Cần đối chiếu tất cả trường với giấy gốc, kể cả loại biến động và chuỗi chuyển quyền.
+Bộ thư viện được tải từ npm khi build. Không có thư viện thực thi trong ZIP này ngoài dữ liệu ngôn ngữ. Chưa chạy build do môi trường không truy cập npm. Tất cả hồ sơ phải ở thiết bị được cho phép. Không tải mẫu thật lên GitHub. Chỉ thử hồ sơ giả lập.
